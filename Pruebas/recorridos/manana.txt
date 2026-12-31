@@ -1,0 +1,17 @@
+# La noche entera con el reloj de verdad: se cuelga a las 22:40 y a las ocho ya no dice «déjame en la cocina», sino la lista.
+abre -limpio
+sistema com.apple.Preferences
+hora 22:40
+vuelve
+escribe noche.campo = Comprar pan
+toca noche.colgar
+espera colgado.frase
+sistema com.apple.Preferences
+hora 08:00
+vuelve
+espera ¿Dónde ha dormido el móvil?
+falta colgado.frase
+espera Comprar pan
+toca dia.fuera
+espera Una noche fuera
+captura la mañana siguiente

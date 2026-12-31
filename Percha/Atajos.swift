@@ -6,7 +6,7 @@ struct ColgarMovil: AppIntent {
     static let supportedModes: IntentModes = .foreground(.immediate)
     @MainActor
     func perform() async throws -> some IntentResult {
-        if !Estado.compartido.deNoche { Estado.compartido.alternar() }
+        Estado.compartido.ver(noche: true)
         return .result()
     }
 }

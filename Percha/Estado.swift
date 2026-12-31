@@ -12,7 +12,13 @@ final class Estado {
     var falloAlGuardar = false
     private(set) var ahora = Date.now
     private let almacen: Almacen
-    private let cal = Calendar.current
+    /// El iPhone no deja avisar aunque aquí esté pedido.
+    private(set) var avisosCerrados = false
+    @ObservationIgnored private var cola: Task<Bool, Never>?
+    @ObservationIgnored private var elegida: (noche: Bool, cuando: Date)?
+    @ObservationIgnored private var colgadoDesde = Date.now
+    /// Se pide cada vez: al viajar cambia la zona horaria con la app abierta.
+    private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }
 
     private init() {
         var carpeta = URL.applicationSupportDirectory.appending(path: "Percha")
@@ -31,15 +37,21 @@ final class Estado {
     var estaNoche: String { Libro.clave(ahora, cal) }
     var nochePasada: String { libro.ultima(ahora, cal) }
 
-    func mirarHora() {
-        ahora = .now
+    private var reloj: Date {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
-        for (a, h) in [("-noche", 22), ("-dia", 9)] where args.contains(a) { ahora = cal.date(bySettingHour: h, minute: 30, second: 0, of: .now) ?? .now }
+        for (a, h) in [("-noche", 22), ("-dia", 9)] where args.contains(a) { return cal.date(bySettingHour: h, minute: 30, second: 0, of: .now) ?? .now }
         #endif
-        deNoche = libro.esDeNoche(ahora, cal)
+        return .now
     }
-    func alternar() { deNoche.toggle() }
+    func mirarHora() {
+        ahora = reloj
+        // Lo que se elige a mano se respeta un rato: se puede salir a mirar algo y volver a la misma pantalla.
+        if let e = elegida, (0..<600).contains(Date.now.timeIntervalSince(e.cuando)) { deNoche = e.noche } else { elegida = nil; deNoche = libro.esDeNoche(ahora, cal) }
+        if colgado, !libro.sigueColgado(desde: colgadoDesde, ahora, cal) { colgado = false }
+    }
+    func alternar() { ver(noche: !deNoche) }
+    func ver(noche: Bool) { deNoche = noche; elegida = (noche, .now) }
 
     func cambiar(_ f: (inout Libro) -> Void) {
         var l = libro; f(&l)
@@ -50,10 +62,29 @@ final class Estado {
     func colgar() {
         let id = estaNoche
         cambiar { $0.cambiar(id) { n in n.colgado = .now; n.tareas.removeAll { $0.texto.trimmingCharacters(in: .whitespaces).isEmpty } } }
-        colgado = true
+        colgadoDesde = reloj; colgado = true
     }
     func borrarTodo() {
-        do { try almacen.borrar(); libro = Libro(); Avisos.quitar() } catch { falloAlGuardar = true }
+        do { try almacen.borrar(); libro = Libro(); ponerAvisos() } catch { falloAlGuardar = true }
+    }
+
+    /// Deja programado lo que diga el libro. De uno en uno: al girar la rueda de la hora se pide muchas veces seguidas y vale la última.
+    /// Se repite al abrir la app, por si el permiso se dio o se quitó en Ajustes del iPhone.
+    @discardableResult
+    func ponerAvisos() -> Task<Bool, Never> {
+        let antes = cola
+        let t = Task {
+            _ = await antes?.value
+            guard libro.avisar else { Avisos.quitar(); avisosCerrados = false; return true }
+            let permiso = await Avisos.permiso()
+            // Mientras se contestaba al permiso puede haber cambiado.
+            guard libro.avisar else { Avisos.quitar(); avisosCerrados = false; return true }
+            let puesto = permiso ? await Avisos.poner(libro) : false
+            avisosCerrados = !puesto
+            return puesto
+        }
+        cola = t
+        return t
     }
 
     #if DEBUG
@@ -72,15 +103,16 @@ final class Estado {
 }
 
 enum Avisos {
-    /// Un aviso al día, media hora antes de acostarse. Devuelve si hay permiso.
+    /// Solo pregunta la primera vez. Después devuelve lo que diga Ajustes del iPhone.
+    static func permiso() async -> Bool { (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true }
+    /// Un aviso al día, media hora antes de acostarse.
     static func poner(_ l: Libro) async -> Bool {
         let c = UNUserNotificationCenter.current()
-        guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true else { return false }
         let t = UNMutableNotificationContent()
         t.title = "Hora de colgar el móvil"
         t.body = "Apunta lo de mañana y déjalo en \(l.sitio)."
         var d = DateComponents(); d.hour = l.horaDeAviso.hora; d.minute = l.horaDeAviso.minuto
-        c.removeAllPendingNotificationRequests()
+        // Con el mismo identificador, el nuevo sustituye al anterior.
         do { try await c.add(UNNotificationRequest(identifier: "noche", content: t, trigger: UNCalendarNotificationTrigger(dateMatching: d, repeats: true))) } catch { return false }
         return true
     }

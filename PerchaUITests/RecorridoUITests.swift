@@ -33,6 +33,23 @@ final class RecorridoUITests: XCTestCase {
         for _ in 0..<3 where !que(app, "ajustes.borrar").isHittable { app.swipeUp() }
         toca(app, "ajustes.borrar"); XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
     }
+    /// Sin permiso lo dice y no se olvida de lo que se pidió: al darlo en Ajustes del iPhone se arregla solo.
+    func testAvisoDenegadoYLuegoConcedido() {
+        let app = lanzar("-dia")
+        toca(app, "raiz.ajustes")
+        let i = app.switches["Avisarme media hora antes"].firstMatch; XCTAssertTrue(i.waitForExistence(timeout: 10))
+        i.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let pregunta = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(pregunta.waitForExistence(timeout: 30), "No pide permiso"); pregunta.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.alerts.buttons["Ahora no"].waitForExistence(timeout: 20)); app.alerts.buttons["Ahora no"].tap()
+        let permiso = que(app, "ajustes.permiso"); XCTAssertTrue(permiso.waitForExistence(timeout: 10)); foto("sin permiso")
+        permiso.tap()
+        let ajustes = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(ajustes.switches.firstMatch.waitForExistence(timeout: 60)); foto("ajustes del iPhone")
+        ajustes.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap(); sleep(3); foto("permiso dado")
+        app.activate()
+        XCTAssertTrue(permiso.waitForNonExistence(timeout: 30), "Con el permiso dado sigue diciendo que falta"); foto("con permiso")
+    }
     func testLetraEnorme() {
         let app = lanzar("-noche", "-ejemplo", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL")
         XCTAssertTrue(que(app, "noche.colgar").waitForExistence(timeout: 30)); foto("grande noche")

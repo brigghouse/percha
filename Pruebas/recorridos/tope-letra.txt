@@ -1,0 +1,9 @@
+# Con la letra al máximo se llega a todo.
+letra accessibility-extra-extra-extra-large
+abre -limpio -noche
+toca noche.colgar
+espera colgado.frase
+captura colgado enorme
+toca colgado.volver
+espera noche.colgar
+letra large

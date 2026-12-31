@@ -1,9 +1,11 @@
 import Nucleo
 import SwiftUI
+import UIKit
 
 struct AjustesVista: View {
     @Environment(Estado.self) private var estado
     @Environment(\.dismiss) private var cerrar
+    @Environment(\.openURL) private var abrir
     @State private var preguntar = false
     @State private var sinPermiso = false
     @State private var sitio = ""
@@ -22,9 +24,10 @@ struct AjustesVista: View {
             Form {
                 Section {
                     DatePicker("Me acuesto a las", selection: hora, displayedComponents: .hourAndMinute)
-                    LabeledContent("Lo dejo en") { TextField("la cocina", text: $sitio).multilineTextAlignment(.trailing).onSubmit(guardarSitio) }
+                    LabeledContent("Lo dejo en") { TextField("la cocina", text: $sitio).multilineTextAlignment(.trailing).textInputAutocapitalization(.never).onSubmit(guardarSitio) }
                     Toggle("Avisarme media hora antes", isOn: Binding(get: { estado.libro.avisar }, set: { si in avisar(si) }))
-                } footer: { Text("Un solo aviso al día.") }
+                    if estado.avisosCerrados { Button("Dar permiso en Ajustes del iPhone", action: ajustesDelIPhone).accessibilityIdentifier("ajustes.permiso") }
+                } footer: { Text(estado.avisosCerrados ? "El iPhone no deja avisar a Perchero. Cuando le des permiso, el aviso se pone solo." : "Un solo aviso al día.") }
                 Section("Antes de dejarlo fuera") {
                     Text("Si lo usas de despertador, sube el volumen o ponlo donde lo oigas. Te obliga a levantarte para pararlo.")
                     Text("Si alguien puede necesitarte de noche, deja el sonido activado y permite sus llamadas en el modo Descanso.")
@@ -43,20 +46,24 @@ struct AjustesVista: View {
                 Button("Borrar", role: .destructive) { estado.borrarTodo(); sitio = estado.libro.sitio }
                 Button("Cancelar", role: .cancel) {}
             } message: { Text("Se borran tus noches, tus listas y tus ajustes. No se puede deshacer.") }
-            .alert("Sin permiso para avisarte", isPresented: $sinPermiso) { Button("Vale", role: .cancel) {} } message: { Text("Puedes darlo en Ajustes del iPhone, en Notificaciones.") }
+            .alert("Sin permiso para avisarte", isPresented: $sinPermiso) {
+                Button("Abrir Ajustes", action: ajustesDelIPhone)
+                Button("Ahora no", role: .cancel) {}
+            } message: { Text("Puedes darlo en Ajustes del iPhone, en Notificaciones.") }
         }
     }
     private func guardarSitio() {
-        let s = sitio.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty, s != estado.libro.sitio else { return }
-        estado.cambiar { $0.sitio = String(s.prefix(40)) }
+        guard let s = Libro.sitioLimpio(sitio) else { sitio = estado.libro.sitio; return }
+        sitio = s
+        guard s != estado.libro.sitio else { return }
+        estado.cambiar { $0.sitio = s }
         renovar()
     }
-    private func renovar() { if estado.libro.avisar { let l = estado.libro; Task { _ = await Avisos.poner(l) } } }
+    private func renovar() { if estado.libro.avisar { estado.ponerAvisos() } }
     private func avisar(_ si: Bool) {
         estado.cambiar { $0.avisar = si }
-        guard si else { Avisos.quitar(); return }
-        let l = estado.libro
-        Task { if await !Avisos.poner(l) { estado.cambiar { $0.avisar = false }; sinPermiso = true } }
+        let t = estado.ponerAvisos()
+        if si { Task { if await !t.value { sinPermiso = true } } }
     }
+    private func ajustesDelIPhone() { if let u = URL(string: UIApplication.openNotificationSettingsURLString) { abrir(u) } }
 }

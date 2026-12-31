@@ -4,6 +4,7 @@ import SwiftUI
 struct NocheVista: View {
     @Environment(Estado.self) private var estado
     @Environment(\.tono) private var t
+    @Environment(\.scenePhase) private var fase
     @State private var nueva = ""
     @FocusState private var escribiendo: Bool
     private var id: String { estado.estaNoche }
@@ -20,8 +21,10 @@ struct NocheVista: View {
                     ForEach(tareas) { x in
                         HStack(alignment: .firstTextBaseline) {
                             Text(x.texto).frame(maxWidth: .infinity, alignment: .leading)
-                            Button("Quitar \(x.texto)", systemImage: "xmark") { estado.cambiar { $0.cambiar(id) { $0.tareas.removeAll { $0.id == x.id } } } }
-                                .labelStyle(.iconOnly).font(.footnote.weight(.bold)).foregroundStyle(t.suave).frame(minWidth: 44, minHeight: 44)
+                            Button { estado.cambiar { $0.cambiar(id) { $0.tareas.removeAll { $0.id == x.id } } } } label: {
+                                Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(t.suave).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                            }
+                            .accessibilityLabel("Quitar \(x.texto)")
                         }
                         .padding(.leading, 16)
                         t.fondo.frame(height: 1)
@@ -37,6 +40,9 @@ struct NocheVista: View {
             .padding(24)
         }
         .scrollDismissesKeyboard(.interactively)
+        // Lo que está a medio escribir no se pierde al bloquear el iPhone ni al pasar al día.
+        .onChange(of: fase) { _, f in if f == .background { apuntar() } }
+        .onDisappear { apuntar() }
         .safeAreaInset(edge: .bottom) {
             Button("Colgar el móvil") { apuntar(); escribiendo = false; estado.colgar() }.buttonStyle(BotonLleno())
                 .padding(.horizontal, 24).padding(.vertical, 12).background(t.fondo).accessibilityIdentifier("noche.colgar")
@@ -57,6 +63,13 @@ struct ColgadoVista: View {
     private let t = Tono.noche
 
     var body: some View {
+        // Con la letra al máximo puede no caber: entonces se desliza.
+        ViewThatFits(in: .vertical) { contenido; ScrollView { contenido } }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(Color(0x0D0911).ignoresSafeArea()).foregroundStyle(t.tinta)
+            .statusBarHidden().persistentSystemOverlays(.hidden)
+    }
+    private var contenido: some View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
             Text("Ahora déjame en \(estado.libro.sitio).").font(.ancha(.largeTitle)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("colgado.frase")
@@ -65,8 +78,6 @@ struct ColgadoVista: View {
             Button { cerrar() } label: { Text("Todavía no").font(.headline).foregroundStyle(t.suave).frame(minHeight: 48).contentShape(.rect) }
                 .accessibilityIdentifier("colgado.volver")
         }
-        .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Color(0x0D0911).ignoresSafeArea()).foregroundStyle(t.tinta)
-        .statusBarHidden().persistentSystemOverlays(.hidden)
+        .padding(24).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
