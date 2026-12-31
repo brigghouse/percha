@@ -23,7 +23,7 @@ struct AjustesVista: View {
                 Section {
                     DatePicker("Me acuesto a las", selection: hora, displayedComponents: .hourAndMinute)
                     LabeledContent("Lo dejo en") { TextField("la cocina", text: $sitio).multilineTextAlignment(.trailing).onSubmit(guardarSitio) }
-                    Toggle("Avisarme media hora antes", isOn: Binding(get: { estado.libro.avisar }, set: avisar))
+                    Toggle("Avisarme media hora antes", isOn: Binding(get: { estado.libro.avisar }, set: { si in avisar(si) }))
                 } footer: { Text("Un solo aviso al día.") }
                 Section("Antes de dejarlo fuera") {
                     Text("Si lo usas de despertador, sube el volumen o ponlo donde lo oigas. Te obliga a levantarte para pararlo.")
