@@ -31,7 +31,7 @@ struct AjustesVista: View {
                 }
                 Section("Privacidad") { Text("Sin cuenta, sin anuncios y sin conexión. Lo que apuntas se queda en este iPhone.") }
                 Section {
-                    if let u = URL(string: "mailto:ian@brighousesec.com?subject=Percha") { Link("Escribirnos", destination: u) }
+                    if let u = URL(string: "mailto:ian@brighousesec.com?subject=Perchero") { Link("Escribirnos", destination: u) }
                     Button("Borrar mis noches", role: .destructive) { preguntar = true }.accessibilityIdentifier("ajustes.borrar")
                 }
             }

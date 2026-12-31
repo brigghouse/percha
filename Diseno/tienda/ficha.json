@@ -14,7 +14,7 @@
  ],
  "idiomas": {
   "es-ES": {
-   "name": "Percha: el móvil duerme fuera",
+   "name": "Perchero: el móvil, fuera",
    "subtitle": "Cuélgalo y descansa",
    "promotionalText": "Apunta lo de mañana, deja el móvil fuera del cuarto y duerme. Gratis, sin anuncios y sin cuenta.",
    "keywords": "dormir,sueño,descanso,noche,redes sociales,cama,lista,pendientes,desconectar,hábitos,rutina",
@@ -24,9 +24,9 @@
  },
  "beta": {
   "es-ES": {
-   "description": "Percha ayuda a dejar el móvil fuera del cuarto por la noche.",
+   "description": "Perchero ayuda a dejar el móvil fuera del cuarto por la noche.",
    "whatsNew": "Primera versión. Úsala un par de noches y dinos si el aviso llega a su hora."
   }
  },
- "notas": "Percha helps the user leave the phone outside the bedroom. No login, no purchases, no ads and no network requests. The only permission is notifications, requested when the user turns on the daily reminder in Settings.\n\nHow to test: the sun/moon button at the top left switches between the evening and the morning screens at any time of day.\n1. Evening: write a line and tap \"Colgar el móvil\".\n2. Morning: choose where the phone slept and tick the list.\n\nThe app does not track or measure sleep, does not use HealthKit and makes no medical claims. The \"?\" button opens the cited studies and their limits. Source code: https://github.com/brigghouse/percha"
+ "notas": "Perchero helps the user leave the phone outside the bedroom. No login, no purchases, no ads and no network requests. The only permission is notifications, requested when the user turns on the daily reminder in Settings.\n\nHow to test: the sun/moon button at the top left switches between the evening and the morning screens at any time of day.\n1. Evening: write a line and tap \"Colgar el móvil\".\n2. Morning: choose where the phone slept and tick the list.\n\nThe app does not track or measure sleep, does not use HealthKit and makes no medical claims. The \"?\" button opens the cited studies and their limits. Source code: https://github.com/brigghouse/percha"
 }

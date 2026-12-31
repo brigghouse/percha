@@ -19,7 +19,7 @@ struct PorQueVista: View {
                         Text("Lo que no se sabe").font(.ancha(.title3)).accessibilityAddTraits(.isHeader)
                         Text("Son sobre todo estudios con gente joven, y los dos experimentos son pequeños. Quien deja el móvil sabe que lo ha dejado, y eso también influye. Esta app no se ha probado en ningún estudio.")
                     }
-                    Text("Percha no trata el insomnio. Si duermes mal varias noches por semana desde hace tiempo, habla con tu médico.").font(.footnote).foregroundStyle(t.suave)
+                    Text("Perchero no trata el insomnio. Si duermes mal varias noches por semana desde hace tiempo, habla con tu médico.").font(.footnote).foregroundStyle(t.suave)
                 }
                 .padding(24).frame(maxWidth: .infinity, alignment: .leading)
             }

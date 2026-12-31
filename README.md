@@ -1,4 +1,4 @@
-# Percha
+# Perchero
 
 App de iPhone (iOS 26 o posterior) para que el móvil duerma fuera del cuarto. De noche apuntas lo que te queda para mañana y lo dejas en otro sitio. De día encuentras la lista y anotas dónde durmió.
 

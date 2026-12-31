@@ -35,7 +35,7 @@ targets:
     info:
       path: Percha/Info.plist
       properties:
-        CFBundleDisplayName: Percha
+        CFBundleDisplayName: Perchero
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: es
