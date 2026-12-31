@@ -34,7 +34,7 @@ struct RaizVista: View {
         .preferredColorScheme(estado.deNoche ? .dark : .light)
         .fullScreenCover(isPresented: $estado.colgado) { ColgadoVista() }
         .sheet(item: $hoja) { h in if h == .ajustes { AjustesVista() } else { PorQueVista() } }
-        .onChange(of: fase) { _, f in if f == .active { estado.mirarHora(); if estado.libro.avisar { estado.ponerAvisos() } } }
+        .onChange(of: fase) { _, f in if f == .active { estado.mirarHora(); Avisos.recoger(); if estado.libro.avisar { estado.ponerAvisos() } } }
         .alert("No se ha podido guardar", isPresented: $estado.falloAlGuardar) { Button("Vale", role: .cancel) {} } message: { Text("Puede que el iPhone esté sin espacio.") }
     }
 }

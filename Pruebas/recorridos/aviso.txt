@@ -1,14 +1,20 @@
 # El aviso de la noche, esperando de verdad: se adelanta el reloj hasta un minuto antes.
-abre -limpio -dia
+# El letrero dura unos segundos y en un Mac lento no se llega a ver: al volver, la app apunta los avisos que han llegado.
+abre -limpio
 toca raiz.ajustes
 toca Avisarme media hora antes
 quiza Permitir
 quiza Allow
-mira
+falta ajustes.permiso
 programado Hora de colgar el móvil
 captura aviso puesto
+toca Listo
 sistema com.apple.Preferences
 hora 22:29
 mira
 captura llega el aviso
-espera Hora de colgar el móvil
+vuelve
+registro LLEGA Hora de colgar el móvil
+espera ¿Qué te queda para mañana?
+programado Hora de colgar el móvil
+captura noche tras el aviso

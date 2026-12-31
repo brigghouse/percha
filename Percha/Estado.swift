@@ -1,6 +1,7 @@
 import Foundation
 import Nucleo
 import Observation
+import OSLog
 import UserNotifications
 
 @MainActor @Observable
@@ -115,6 +116,15 @@ enum Avisos {
         // Con el mismo identificador, el nuevo sustituye al anterior.
         do { try await c.add(UNNotificationRequest(identifier: "noche", content: t, trigger: UNCalendarNotificationTrigger(dateMatching: d, repeats: true))) } catch { return false }
         return true
+    }
+    /// Con la app abierta, el aviso ya ha hecho su trabajo: se quita del centro de notificaciones.
+    static func recoger() {
+        UNUserNotificationCenter.current().getDeliveredNotifications { llegados in
+            #if DEBUG
+            for x in llegados { Logger(subsystem: "percha", category: "aviso").notice("LLEGA \(x.request.content.title, privacy: .public)") }
+            #endif
+            if !llegados.isEmpty { UNUserNotificationCenter.current().removeAllDeliveredNotifications() }
+        }
     }
     static func quitar() { UNUserNotificationCenter.current().removeAllPendingNotificationRequests() }
 }
