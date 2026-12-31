@@ -62,7 +62,8 @@ struct ColgadoVista: View {
             Text("Ahora déjame en \(estado.libro.sitio).").font(.ancha(.largeTitle)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("colgado.frase")
             Text(estado.libro.noche(estado.estaNoche).tareas.isEmpty ? "Buenas noches." : "Lo de mañana está apuntado. Buenas noches.").font(.title3).foregroundStyle(t.suave)
             Spacer()
-            Button("Todavía no") { cerrar() }.font(.headline).foregroundStyle(t.suave).frame(minHeight: 48).accessibilityIdentifier("colgado.volver")
+            Button { cerrar() } label: { Text("Todavía no").font(.headline).foregroundStyle(t.suave).frame(minHeight: 48).contentShape(.rect) }
+                .accessibilityIdentifier("colgado.volver")
         }
         .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Color(0x0D0911).ignoresSafeArea()).foregroundStyle(t.tinta)
