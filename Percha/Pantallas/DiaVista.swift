@@ -23,7 +23,7 @@ struct DiaVista: View {
                             ForEach(n.tareas) { x in
                                 Button { estado.cambiar { $0.cambiar(id) { n in if let i = n.tareas.firstIndex(where: { $0.id == x.id }) { n.tareas[i].hecha.toggle() } } } } label: {
                                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                        Image(systemName: x.hecha ? "checkmark.square.fill" : "square")
+                                        Image(systemName: x.hecha ? "checkmark.square.fill" : "square").accessibilityHidden(true)
                                         Text(x.texto).strikethrough(x.hecha).foregroundStyle(x.hecha ? t.suave : t.tinta).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                                     }
                                     .padding(14).contentShape(.rect)
@@ -46,7 +46,7 @@ struct DiaVista: View {
     private func opcion(_ d: Dormido, _ x: String) -> some View {
         let si = n.dormido == d
         return Button { estado.cambiar { $0.cambiar(id) { $0.dormido = d } } } label: {
-            HStack { Text(x).font(.headline); Spacer(); if si { Image(systemName: "checkmark").fontWeight(.bold) } }
+            HStack { Text(x).font(.headline); Spacer(); if si { Image(systemName: "checkmark").fontWeight(.bold).accessibilityHidden(true) } }
                 .padding(.horizontal, 16).frame(minHeight: 54)
                 .background(si ? t.tinta : t.caja, in: .rect(cornerRadius: 8)).foregroundStyle(si ? t.fondo : t.tinta).contentShape(.rect)
         }
