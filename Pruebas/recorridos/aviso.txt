@@ -3,6 +3,7 @@ abre -limpio -dia
 toca raiz.ajustes
 toca Avisarme media hora antes
 quiza Permitir
+quiza Allow
 mira
 programado Hora de colgar el móvil
 captura aviso puesto
