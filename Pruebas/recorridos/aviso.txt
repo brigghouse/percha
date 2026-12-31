@@ -1,0 +1,13 @@
+# El aviso de la noche, esperando de verdad: se adelanta el reloj hasta un minuto antes.
+abre -limpio -dia
+toca raiz.ajustes
+toca Avisarme media hora antes
+quiza Permitir
+mira
+programado Hora de colgar el móvil
+captura aviso puesto
+sistema com.apple.Preferences
+hora 22:29
+mira
+captura llega el aviso
+espera Hora de colgar el móvil

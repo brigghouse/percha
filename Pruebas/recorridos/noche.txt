@@ -1,0 +1,10 @@
+abre -limpio -noche
+escribe noche.campo = Comprar pan
+toca noche.colgar
+espera colgado.frase
+captura colgado
+fondo 3
+espera colgado.volver
+toca colgado.volver
+memoria
+captura vuelve
