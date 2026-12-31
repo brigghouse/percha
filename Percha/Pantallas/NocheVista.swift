@@ -60,7 +60,7 @@ struct ColgadoVista: View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
             Text("Ahora déjame en \(estado.libro.sitio).").font(.ancha(.largeTitle)).accessibilityAddTraits(.isHeader).accessibilityIdentifier("colgado.frase")
-            Text("Lo de mañana está apuntado. Buenas noches.").font(.title3).foregroundStyle(t.suave)
+            Text(estado.libro.noche(estado.estaNoche).tareas.isEmpty ? "Buenas noches." : "Lo de mañana está apuntado. Buenas noches.").font(.title3).foregroundStyle(t.suave)
             Spacer()
             Button("Todavía no") { cerrar() }.font(.headline).foregroundStyle(t.suave).frame(minHeight: 48).accessibilityIdentifier("colgado.volver")
         }
