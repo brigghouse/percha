@@ -32,7 +32,12 @@ struct AjustesVista: View {
                     Text("Si lo usas de despertador, sube el volumen o ponlo donde lo oigas. Te obliga a levantarte para pararlo.")
                     Text("Si alguien puede necesitarte de noche, deja el sonido activado y permite sus llamadas en el modo Descanso.")
                 }
-                Section("Privacidad") { Text("Sin cuenta, sin anuncios y sin conexión. Lo que apuntas se queda en este iPhone.") }
+                Section("Privacidad") {
+                    Text("Sin cuenta, sin anuncios y sin conexión. Lo que apuntas se queda en este iPhone.")
+                    if let u = URL(string: "https://brigghouse.github.io/percha/privacidad.html") {
+                        Link(destination: u) { Text("Política de privacidad").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect) }.accessibilityIdentifier("privacidad.enlace")
+                    }
+                }
                 Section {
                     if let u = URL(string: "mailto:ian@brighousesec.com?subject=Perchero") { Link("Escribirnos", destination: u) }
                     Button("Borrar mis noches", role: .destructive) { preguntar = true }.accessibilityIdentifier("ajustes.borrar")
